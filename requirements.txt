@@ -1,0 +1,11 @@
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+soundfile>=0.12
+plotly>=5.20
+streamlit>=1.50,<2
+pystoi>=0.4
+# PESQ: en Linux y macOS se instala con pip. En Windows necesita las
+# "Microsoft C++ Build Tools"; si no las tienes, comenta la línea y la app
+# mostrará PESQ como no disponible (el resto funciona igual).
+pesq>=0.0.4
