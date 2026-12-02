@@ -32,10 +32,6 @@ def grafica(fig):
     st.plotly_chart(fig, theme=None, config={"displayModeBar": False})
 
 
-def nombre_con_color(nombre: str) -> str:
-    return f"<span class='chip-color' style='background:{graficas.color(nombre)}'></span>{nombre}"
-
-
 def html(texto: str):
     st.markdown(texto, unsafe_allow_html=True)
 
@@ -73,10 +69,7 @@ def evaluar_cache(ref: np.ndarray, est: np.ndarray) -> dict:
 
 # ---------------------------------------------------------------- barra lateral
 with st.sidebar:
-    html(I.lateral_marca())
-    html(I.seccion_lateral("Señal de entrada"))
-    fuente = st.radio("Fuente", ["Mezcla controlada", "Subir un audio", "Grabar con el micrófono"],
-                      label_visibility="collapsed")
+    fuente = st.radio("Señal", ["Mezcla controlada", "Subir un audio", "Grabar con el micrófono"])
 
     limpia = None
     y = None
@@ -106,9 +99,7 @@ with st.sidebar:
                 descripcion = getattr(archivo, "name", "grabación")
             except Exception as ex:  # formato no soportado
                 st.error(f"No se pudo leer el audio: {ex}")
-        html(I.seccion_lateral("Ruido de referencia"))
-        ref_modo = st.radio("Ruido de referencia", ["Tramo inicial sin voz", "Otro archivo con ruido solo"],
-                            label_visibility="collapsed",
+                ref_modo = st.radio("Ruido de referencia", ["Tramo inicial sin voz", "Otro archivo con ruido solo"],
                             help="Los métodos de bajo rango eligen r con la energía de un tramo de ruido "
                                  "sin voz, por ejemplo el ruido del bus antes de hablar.")
         if ref_modo == "Tramo inicial sin voz":
@@ -124,8 +115,7 @@ with st.sidebar:
             if arch_ref is not None:
                 ruido_ref = leer_audio(arch_ref.getvalue())
 
-    html(I.seccion_lateral("Ajustes"))
-    with st.expander("Parámetros de los métodos"):
+    with st.expander("Parámetros"):
         modos = {"Energía del ruido": "energia", "Manual": "manual", "Gavish-Donoho": "gavish-donoho"}
         modo = st.radio("Rango r", list(modos), help="Objetivo 2: r es el número de valores singulares "
                         "que concentran el umbral de energía del ruido solo.")
@@ -138,15 +128,12 @@ with st.sidebar:
                         help="λ = factor / √máx(F, T). Con 1 es el valor de Candès et al. (2011).")
     cfg = dict(modo_rango=modos[modo], r_manual=r_manual, umbral_energia=umbral,
                bloque_s=bloque, piso=piso, lam_factor=lam)
-    st.caption("Universidad Distrital Francisco José de Caldas · Metodología de la investigación, 2026-3")
 
 
 # ---------------------------------------------------------------- encabezado y métodos
 encabezado = st.empty()
 
-html(I.seccion("Métodos", "toca para activar o quitar"))
 elegidos = st.pills("Métodos", M.METODOS, selection_mode="multi", default=[M.SVD_PERFIL, M.SVD, M.MMSE],
-                    format_func=lambda m: f":material/{I.ICONOS.get(m, 'graphic_eq')}: {m}",
                     label_visibility="collapsed") or []
 
 # ---------------------------------------------------------------- procesamiento
@@ -205,9 +192,9 @@ tab_res, tab_rango, tab_desc, tab_exp, tab_info = st.tabs(
 # ---------------------------------------------------------------- pestaña Resultado
 with tab_res:
     if y is None:
-        st.info("Sube o graba un audio en la barra lateral, o usa una mezcla controlada.")
+        st.info("Sube o graba un audio.")
     elif not elegidos:
-        st.info("Activa al menos un método.")
+        st.info("Elige un método.")
     else:
         for m_, err in errores.items():
             st.warning(f"{m_}: {err}.")
@@ -233,16 +220,16 @@ with tab_res:
                         html(I.dial(er, 0, 20, f"{er:.1f} dB", "energía retirada"))
                         html(I.pares([("r usado", str(r_f.rango) if r_f.rango is not None else "—", None, ""),
                                       ("tiempo", f"{r_f.segundos:.2f} s", None, "")]))
-                    html(f"<p class='nota' style='text-align:center;margin-top:.7rem'>"
-                         f"{'Comparado con la señal con ruido.' if tabla is not None else 'Sin voz limpia de referencia no hay PESQ, STOI ni SI-SDR.'}</p>")
+                    if tabla is None:
+                        html("<div class='nota'>Sin voz limpia de referencia no hay PESQ, STOI ni SI-SDR.</div>")
                 else:
                     st.info("Ningún método pudo correr con esta señal.")
 
         with der:
             pistas = []
             if limpia is not None:
-                pistas.append(("Voz limpia (referencia)", limpia, ["referencia"], None))
-            pistas.append(("Señal con ruido", y, [descripcion or "entrada"], None))
+                pistas.append(("Voz limpia", limpia, [], None))
+            pistas.append(("Señal con ruido", y, [], None))
             for m_, r_ in resultados.items():
                 chips = ([f"r = {r_.rango}"] if r_.rango is not None else []) + [f"{r_.segundos:.2f} s"]
                 pistas.append((m_, r_.senal, chips, graficas.color(m_)))
@@ -254,28 +241,26 @@ with tab_res:
                         wav = datos.a_wav(x)
                         st.audio(wav, format="audio/wav")
                         st.download_button("Descargar WAV", wav, file_name=f"{nombre}.wav".replace(" ", "_"),
-                                           mime="audio/wav", key=f"dl_{nombre}", icon=":material/download:")
+                                           mime="audio/wav", key=f"dl_{nombre}")
 
         if tabla is not None:
-            html(I.seccion("Métricas", "más alto es mejor en las tres"))
+            html(I.seccion("Métricas"))
             with st.container(key="tarjeta_metricas"):
-                st.caption("PESQ (1 a 4,6) y STOI (0 a 1) miden calidad e inteligibilidad; SI-SDR mide "
-                           "cuánto se parece la salida a la voz limpia.")
                 c1, c2 = st.columns([1.1, 1], gap="medium")
                 with c1:
                     vista = tabla.copy()
                     vista.insert(0, "r", ["–"] + ["–" if resultados[m_].rango is None else str(resultados[m_].rango)
                                                   for m_ in resultados])
                     st.dataframe(vista.style.format({"PESQ": "{:.2f}", "STOI": "{:.3f}", "SI-SDR (dB)": "{:.2f}"})
-                                 .highlight_max(subset=["PESQ", "STOI", "SI-SDR (dB)"], color="#ece6ff"),
+                                 .highlight_max(subset=["PESQ", "STOI", "SI-SDR (dB)"], color="#f1effd"),
                                  width="stretch")
                 with c2:
-                    metrica = st.segmented_control("Mejora frente a la señal con ruido",
+                    metrica = st.segmented_control("Mejora", label_visibility="collapsed", options=
                                                    ["SI-SDR (dB)", "STOI", "PESQ"],
                                                    default="SI-SDR (dB)", key="m_barras") or "SI-SDR (dB)"
                     grafica(graficas.barras_mejora(mejora, metrica, f"Δ {metrica}"))
 
-        html(I.seccion("Espectrogramas", "misma escala, dB respecto al máximo de la señal con ruido"))
+        html(I.seccion("Espectrogramas"))
         paneles = []
         if limpia is not None:
             paneles.append(("Voz limpia", espectrograma(limpia)))
@@ -290,10 +275,6 @@ with tab_res:
 
 # ---------------------------------------------------------------- pestaña Estructura de rango
 with tab_rango:
-    st.markdown("El supuesto del proyecto es que el ruido de transporte concentra casi toda su energía en "
-                "pocos valores singulares de su espectrograma y la voz no. El rango **r** que usan la SVD "
-                "truncada y la SVD con perfil es el número de valores singulares del **ruido solo** que "
-                "alcanzan el umbral de energía (objetivo específico 2).")
     if y is None:
         st.info("Primero elige una señal.")
     else:
@@ -313,18 +294,13 @@ with tab_rango:
         with der:
             for nombre, e in curvas.items():
                 k = int(np.searchsorted(e, umbral) + 1)
-                st.metric(f"{nombre}: valores singulares para el {umbral:.0%}", k)
-            if r_ruido is None:
-                st.caption("Sin ruido de referencia no se puede medir el rango del ruido.")
+                st.metric(f"{nombre} · {umbral:.0%} de la energía", k)
 
 # ---------------------------------------------------------------- pestaña Descomposición
 with tab_desc:
-    st.markdown("Los métodos de bajo rango parten la magnitud del espectrograma en una parte de bajo rango "
-                "**L** (el ruido estimado) y lo que queda (la voz). La salida resta L con un piso espectral "
-                "y usa la fase de la señal con ruido.")
     con_L = [m for m, r in resultados.items() if r.L is not None]
     if not con_L:
-        st.info("Elige al menos un método de bajo rango (SVD o RPCA).")
+        st.info("Elige un método SVD o RPCA.")
     else:
         m = st.segmented_control("Método", con_L, default=con_L[0], key="m_desc") or con_L[0]
         r = resultados[m]
@@ -336,7 +312,6 @@ with tab_desc:
             grafica(graficas.espectrograma(r.L, f"L: ruido estimado (r = {r.rango})", alto=280, ref=A.max()))
         with c[2]:
             grafica(graficas.espectrograma(np.abs(r.Z), "Voz realzada", alto=280, ref=A.max()))
-        st.caption(M.DESCRIPCION[m])
 
 # ---------------------------------------------------------------- pestaña Experimento
 with tab_exp:
@@ -357,8 +332,6 @@ with tab_exp:
                        "SVD con perfil de ruido", "RPCA"]
         ver = st.multiselect("Métodos", metodos_df, default=[m for m in metodos_df if m in principales] or metodos_df)
         n_mezclas = d.groupby(["voz", "ruido", "snr_db"]).ngroups
-        st.caption(f"{d.voz.nunique()} frases × {len(filtro)} ruidos × {d.snr_db.nunique()} SNR = "
-                   f"{n_mezclas} mezclas. Media ± 1 error estándar.")
         with st.container(key="tarjeta_experimento"):
             grafica(graficas.metricas_por_snr(d, metrica_e, NOMBRES[metrica_e], ver))
 
@@ -367,9 +340,7 @@ with tab_exp:
             t.columns = [f"{NOMBRES[a]} {'media' if b == 'mean' else 'desv.'}" for a, b in t.columns]
             st.dataframe(t.round(3), width="stretch")
 
-        html(I.seccion("Prueba de Wilcoxon pareada", "mismas mezclas, dos métodos"))
-        st.caption("Compara dos métodos sobre las mismas mezclas. p < 0,05 indica que la diferencia no se "
-                   "explica por azar.")
+        html(I.seccion("Prueba de Wilcoxon"))
         c = st.columns(4)
         a_def = next((metodos_df.index(m) for m in ["SVD con perfil de ruido", "SVD truncada r=1", "RPCA"]
                       if m in metodos_df), 0)
@@ -392,9 +363,7 @@ with tab_exp:
                     f"en {NOMBRES[met_w]}: **{w['mediana_dif']:+.3f}**. p = {w['p']:.2g} "
                     f"(diferencia {sig}, a favor de {gana}).")
 
-        with st.expander("Correr el experimento en vivo (versión corta)"):
-            st.caption("Usa las mismas semillas del experimento completo. Para todas las mezclas corre "
-                       "`python -m realce_voz.experimento` en la terminal.")
+        with st.expander("Correr en vivo"):
             c = st.columns(3)
             n_v = c[0].slider("Frases", 1, 12, 2)
             snrs_v = c[1].multiselect("SNR", [-5, 0, 5, 10], default=[-5, 5])
@@ -432,8 +401,8 @@ reduce la WER con respecto a la señal sin procesar, a la sustracción espectral
     with der:
         st.markdown("#### Métodos")
         for m in M.METODOS:
-            st.markdown(f"{nombre_con_color(m)}<br><span style='color:#666;font-size:.9rem'>"
-                        f"{M.DESCRIPCION[m]}</span>", unsafe_allow_html=True)
+            st.markdown(f"**{m}**  \n<span style='color:#6b6b78;font-size:.88rem'>{M.DESCRIPCION[m]}</span>",
+                        unsafe_allow_html=True)
         st.markdown("""
 #### Datos de ejemplo
 Voz de `clean_test` y ruidos `Bus_1`, `Metro_1`, `Station_1` y `Traffic_1` de MS-SNSD

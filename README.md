@@ -51,7 +51,9 @@ En la barra lateral:
 1. **Señal de entrada**
    - *Mezcla controlada*: una frase de MS-SNSD más ruido de bus, metro, estación o tráfico a la SNR que elijas. Como se conoce la voz limpia, se calculan las métricas. El ruido de referencia es otro tramo de la misma grabación de ruido.
    - *Subir un audio* o *Grabar con el micrófono*: cualquier grabación con ruido. Sin voz limpia no hay métricas, pero sí audio y espectrogramas. El ruido de referencia es el tramo inicial sin voz (por defecto 1 s) o un archivo aparte con ruido solo.
-2. **Métodos** a comparar y, en *Parámetros*, cómo se elige r, el umbral de energía, el tamaño del bloque, el piso espectral y el factor de λ.
+2. En *Parámetros*: cómo se elige r, el umbral de energía, el tamaño del bloque, el piso espectral y el factor de λ.
+
+Los métodos se activan con las fichas de arriba.
 
 Pestañas:
 
@@ -62,15 +64,6 @@ Pestañas:
 - **Acerca del proyecto**: pregunta, hipótesis, método y referencias.
 
 ![Pestaña Experimento](docs/experimento.png)
-
-## Guion sugerido para la sustentación (unos 8 minutos)
-
-1. **Mezcla controlada, bus a 0 dB**, métodos SVD con perfil, SVD truncada y MMSE-STSA. Escuchar voz limpia, señal con ruido y las tres salidas. Señalar la mejora de SI-SDR.
-2. **Estructura de rango**: el ruido llega al 90 % de su energía con 1 valor singular y la voz necesita 11. Ese es el supuesto del proyecto (objetivo 2).
-3. **Descomposición** con SVD con perfil de ruido: el ruido estimado L es casi una franja fija en frecuencia y la voz queda en la salida.
-4. **Bajar la SNR a -5 dB**: la SVD con perfil sigue por encima de MMSE-STSA en SI-SDR.
-5. **Experimento**: gráfica de SI-SDR por SNR y Wilcoxon *SVD con perfil de ruido* contra *MMSE-STSA* a -5 dB (gana en 36 de 36 mezclas). Cambiar la métrica a STOI para mostrar con honestidad dónde no se cumple la hipótesis.
-6. **Grabar con el micrófono** unos segundos en el salón, dejando 1 s de silencio al inicio, y procesarlo en vivo.
 
 ## Resultados (144 mezclas)
 

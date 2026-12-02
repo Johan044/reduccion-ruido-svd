@@ -11,9 +11,9 @@ import plotly.graph_objects as go
 
 from .espectro import FS, HOP, a_db
 
-TEXTO = "#2d2a4a"
-TEXTO_2 = "#8a87a8"
-REJILLA = "#efedf8"
+TEXTO = "#1f1f29"
+TEXTO_2 = "#6b6b78"
+REJILLA = "#ececf2"
 GRIS = "#8a8a8a"
 
 COLORES = {
@@ -47,8 +47,8 @@ def _estilo(fig: go.Figure, alto: int = 320, leyenda: bool = True) -> go.Figure:
     fig.update_layout(
         height=alto, margin=dict(l=64, r=16, t=48, b=56),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Nunito Sans, system-ui, sans-serif", size=13, color=TEXTO),
-        title_font=dict(size=14, color=TEXTO), showlegend=leyenda,
+        font=dict(family="Inter, system-ui, sans-serif", size=13, color=TEXTO),
+        title_font=dict(size=13, color=TEXTO), title_x=0, title_xref="paper", showlegend=leyenda,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text="",
                     font=dict(size=12, color=TEXTO_2)),
         hoverlabel=dict(bgcolor="white", font_size=12, bordercolor=REJILLA),
@@ -129,7 +129,7 @@ def barras_mejora(tabla: pd.DataFrame, columna: str, etiqueta: str) -> go.Figure
     t = tabla.sort_values(columna)
     fig = go.Figure(go.Bar(
         x=t[columna], y=t.index, orientation="h",
-        marker=dict(color=[color(m) for m in t.index], cornerradius=4),
+        marker=dict(color="#6d5ce8", cornerradius=4),
         text=[f"{v:+.2f}" for v in t[columna]], textposition="outside",
         textfont=dict(color=TEXTO, size=12), cliponaxis=False,
         hovertemplate="%{y}<br>" + etiqueta + " %{x:+.2f}<extra></extra>"))
