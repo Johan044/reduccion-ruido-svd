@@ -134,6 +134,7 @@ realce_voz/
   graficas.py             figuras de Plotly
 datos/ms-snsd/            audios de ejemplo (FLAC sin pérdida) y licencia MIT de MS-SNSD
 resultados/               resultados_final.csv y resultados_ponencia.csv
+prueba_concepto/          código original de la prueba de concepto de la ponencia
 tests/                    pruebas con pytest
 ```
 
